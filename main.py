@@ -614,8 +614,10 @@ def direct_article_lookup(question: str):
         law_in_question = "Palestinian Civil Law"
     elif "الاساسي" in normalized_question:
         law_in_question = "Palestinian Basic Law"
-    elif "الاجراءات الجزائيه" in normalized_question or "العقوبات" in normalized_question:
+    elif "الاجراءات الجزائيه" in normalized_question:
         law_in_question = "Palestinian Criminal Procedure Law"
+    elif "العقوبات" in normalized_question or "جزائي" in normalized_question or "جنائي" in normalized_question:
+        law_in_question = "Palestinian Penal Law"
 
     # نبحث عن: "المادة 5" أو "المادة رقم 5"
     match = re.search(
@@ -736,13 +738,10 @@ def should_reject_results(question: str, results):
     if not results:
         return True, "لم يتم العثور على نتائج."
     
-    # threshold منخفض للتشخيص — نريد نشوف النتائج الفعلية
-    if results[0]["score"] < 0.02:
-        return True, "لم يتم العثور على مواد قانونية."
+    if results[0]["score"] < 0.15:
+        return True, "لم يتم العثور على مواد قانونية مناسبة لسؤالك."
     
     return False, ""
-
-# =========================
 # Generate answer
 # =========================
 def generate_llm_answer(top_matches):
